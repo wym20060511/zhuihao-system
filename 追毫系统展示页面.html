@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>追毫系统——3D数字化分析重建与智能现场勘查系统 | 挑战杯参赛项目</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
+        html{scroll-behavior:smooth}
+        body{background:linear-gradient(135deg,#e8f4fc 0%,#d4e9f7 50%,#f0f6fa 100%);color:#333;line-height:1.7;position:relative}
+        body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 30% 20%,rgba(52,152,219,.15) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(41,128,185,.1) 0%,transparent 40%);pointer-events:none;z-index:0}
+        body::after{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(rgba(52,152,219,.15) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+        .navbar{position:fixed;top:0;left:0;right:0;background:linear-gradient(135deg,rgba(41,128,185,.95) 0%,rgba(52,152,219,.95) 100%);padding:12px 20px;z-index:1000;box-shadow:0 2px 15px rgba(52,152,219,.3);display:flex;justify-content:center;flex-wrap:wrap;gap:8px;border-bottom:2px solid rgba(41,128,185,.3)}
+        .navbar a{color:#fff;text-decoration:none;padding:6px 12px;border-radius:4px;font-size:14px;transition:all .2s ease}
+        .navbar a:hover{background:rgba(255,255,255,.2);color:#fff}
+        .navbar a.active{background:rgba(255,255,255,.3);color:#fff}
+        .mobile-menu-btn{display:none;position:fixed;top:12px;right:15px;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;z-index:1001}
+        .mobile-menu{position:fixed;top:60px;right:-250px;width:200px;height:auto;background:linear-gradient(135deg,rgba(41,128,185,.98) 0%,rgba(52,152,219,.98) 100%);box-shadow:0 2px 15px rgba(52,152,219,.3);transition:right .3s ease;z-index:1000;border-radius:0 0 0 10px}
+        .mobile-menu.active{right:0}
+        .mobile-menu a{display:block;color:#fff;text-decoration:none;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.1);transition:all .2s ease}
+        .mobile-menu a:hover{background:rgba(255,255,255,.2)}
+        .container{max-width:1200px;margin:0 auto;padding:15px;position:relative;z-index:1}
+        .header{background:linear-gradient(135deg,rgba(41,128,185,.9) 0%,rgba(52,152,219,.9) 100%);color:#fff;padding:30px 15px;border-radius:10px;margin-bottom:25px;text-align:center;margin-top:60px;border:1px solid rgba(52,152,219,.3)}
+        .header h1{font-size:24px;margin-bottom:8px}
+        .header p{font-size:14px;color:rgba(255,255,255,.9)}
+        .card{background:rgba(255,255,255,.95);border-radius:10px;padding:20px;margin-bottom:15px;box-shadow:0 2px 15px rgba(52,152,219,.15);transition:all .2s ease;border:1px solid rgba(52,152,219,.15)}
+        .card:hover{border-color:rgba(52,152,219,.4);box-shadow:0 4px 20px rgba(52,152,219,.2)}
+        .card h2{font-size:18px;color:#1a5276;margin-bottom:12px;border-left:3px solid #2980b9;padding-left:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+        .card h2::after{content:"▼";font-size:10px;color:#2980b9;transition:transform .2s ease}
+        .card h2.collapsed::after{transform:rotate(-90deg)}
+        .card h3{font-size:16px;color:#2980b9;margin:10px 0 6px}
+        .card h4{font-size:15px;color:#3498db;margin:8px 0 5px}
+        .text-blue{color:#2980b9}
+        .text-red{color:#c0392b}
+        .text-green{color:#27ae60}
+        .text-orange{color:#d35400}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+        .tag{display:inline-block;background:rgba(52,152,219,.1);color:#2980b9;padding:3px 8px;border-radius:4px;margin:0 4px 4px 0;font-size:13px;border:1px solid rgba(52,152,219,.2)}
+        .tag:hover{background:#2980b9;color:#fff}
+        ul,ol{padding-left:20px;margin-bottom:10px}
+        li{margin-bottom:5px;color:#2c3e50}
+        .tech-box{border:1px solid rgba(52,152,219,.25);border-radius:6px;padding:12px;background:rgba(52,152,219,.03);margin-bottom:10px;transition:all .2s ease}
+        .tech-box:hover{border-color:#2980b9;background:rgba(52,152,219,.08)}
+        .tech-box strong{color:#1a5276}
+        .tech-box p{margin:4px 0;color:#2c3e50;font-size:14px}
+        .tech-box small{color:#7f8c8d;font-size:12px}
+        .team-table{width:100%;border-collapse:collapse;margin-top:10px}
+        .team-table th,.team-table td{border:1px solid rgba(52,152,219,.25);padding:8px;text-align:center;font-size:13px}
+        .team-table th{background:rgba(52,152,219,.15);color:#1a5276}
+        .team-table tr:hover td{background:rgba(52,152,219,.05)}
+        .footer{text-align:center;padding:20px;color:#7f8c8d;font-size:13px;border-top:1px solid rgba(52,152,219,.2)}
+        .highlight-box{background:linear-gradient(135deg,rgba(52,152,219,.2) 0%,rgba(41,128,185,.2) 100%);color:#1a5276;padding:15px;border-radius:8px;margin:12px 0;border:1px solid rgba(52,152,219,.3)}
+        .highlight-box h4{color:#1a5276;margin-bottom:8px}
+        .highlight-box p{opacity:0.95}
+        .spec-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}
+        .spec-item{background:rgba(52,152,219,.1);border-left:3px solid #2980b9;padding:8px 12px;border-radius:0 6px 6px 0}
+        .spec-item:hover{background:rgba(52,152,219,.15)}
+        .spec-item strong{display:block;color:#1a5276;margin-bottom:2px;font-size:13px}
+        .spec-item span{color:#2c3e50;font-size:12px}
+        .timeline{position:relative;padding-left:25px;margin:12px 0}
+        .timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,#2980b9,#3498db)}
+        .timeline-item{position:relative;margin-bottom:15px;padding-left:15px}
+        .timeline-item::before{content:'';position:absolute;left:-29px;top:4px;width:10px;height:10px;background:#2980b9;border-radius:50%;border:2px solid #fff}
+        .timeline-item h4{color:#1a5276;margin-bottom:4px;font-size:14px}
+        .timeline-item p{color:#2c3e50;font-size:13px;margin:0}
+        .advantage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+        .advantage-item{background:rgba(52,152,219,.08);border:1px solid rgba(52,152,219,.2);border-radius:8px;padding:12px}
+        .advantage-item:hover{border-color:#2980b9}
+        .advantage-item h4{color:#2980b9;margin-bottom:6px;font-size:14px}
+        .advantage-item p{color:#2c3e50;font-size:13px}
+        .comparison-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+        .comparison-table th,.comparison-table td{border:1px solid rgba(52,152,219,.25);padding:10px;text-align:left}
+        .comparison-table th{background:rgba(52,152,219,.15);color:#1a5276}
+        .comparison-table tr:nth-child(even){background:rgba(52,152,219,.03)}
+        .comparison-table tr:hover{background:rgba(52,152,219,.08)}
+        .back-to-top{position:fixed;bottom:20px;right:20px;width:44px;height:44px;background:linear-gradient(135deg,#2980b9,#3498db);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:18px;display:none;transition:all .2s ease;box-shadow:0 2px 10px rgba(52,152,219,.3);z-index:1001}
+        .back-to-top:hover{transform:scale(1.08)}
+        .back-to-top.show{display:block}
+        .collapse-content{max-height:5000px;overflow:hidden;transition:max-height .4s ease}
+        .collapse-content.collapsed{max-height:0}
+        .nav-indicator{display:none}
+        @media(max-width:768px){
+            .navbar{display:none}
+            .mobile-menu-btn{display:block}
+            .container{padding:10px}
+            .header{padding:20px 12px;margin-top:60px}
+            .header h1{font-size:20px}
+            .card{padding:15px}
+            .card h2{font-size:16px}
+            .grid{grid-template-columns:1fr}
+            .spec-list{grid-template-columns:repeat(2,1fr)}
+            .advantage-grid{grid-template-columns:1fr}
+            .back-to-top{bottom:15px;right:15px;width:40px;height:40px;font-size:16px}
+        }
+        @media(max-width:480px){
+            .header h1{font-size:18px}
+            .card h2{font-size:15px}
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#intro">项目简介</a>
+        <a href="#background">背景</a>
+        <a href="#metrics">核心指标</a>
+        <a href="#design">设计思路</a>
+        <a href="#tech">核心技术</a>
+        <a href="#progress">实践过程</a>
+        <a href="#innovation">创新意义</a>
+        <a href="#social">社会价值</a>
+        <a href="#market">市场前景</a>
+        <a href="#team">项目团队</a>
+        <a href="#risk">风险分析</a>
+        <a href="#achievement">项目成果</a>
+    </div>
+    <nav class="navbar">
+        <a href="#intro">项目简介</a>
+        <a href="#background">背景</a>
+        <a href="#metrics">核心指标</a>
+        <a href="#design">设计思路</a>
+        <a href="#tech">核心技术</a>
+        <a href="#progress">实践过程</a>
+        <a href="#innovation">创新意义</a>
+        <a href="#social">社会价值</a>
+        <a href="#market">市场前景</a>
+        <a href="#team">项目团队</a>
+        <a href="#risk">风险分析</a>
+        <a href="#achievement">项目成果</a>
+    </nav>
+
+    <div class="container">
+        <div class="header" id="top">
+            <h1>追毫系统——3D数字化分析重建与智能现场勘查系统</h1>
+            <p>第十五届"挑战杯"河北省大学生创业计划竞赛参赛项目</p>
+            <p style="margin-top:8px">监狱学学院 | 冯玥昕（负责人）</p>
+        </div>
+
+        <div class="card" id="intro">
+            <h2 onclick="toggleCollapse(this)">📌 项目简介</h2>
+            <div class="collapse-content">
+                <p>本项目致力于研发一套<strong class="text-blue">轻量化、普惠化、可复制</strong>的3D数字化现场勘查解决方案，解决基层公安机关传统勘查<strong class="text-red">效率低、取证难、信息单一</strong>等痛点。</p>
+                <p style="margin:10px 0">采用<strong>国产手持三维扫描仪+消费级无人机+轻量化工作站</strong>硬件组合，总成本≤10万元，培训仅需2天即可上手操作。</p>
+                <p>集成<strong>3D高斯建模、YOLOv8物证识别、Whisper语音转笔录</strong>等前沿AI算法，构建<strong>"采集—重建—分析—生成"</strong>全流程智能勘查体系，实现从传统二维记录向三维数字孪生的跨越式升级。</p>
+                
+                <div class="highlight-box">
+                    <h4>💡 核心理念</h4>
+                    <p>让每一处现场都能被精准复刻，让每一位基层民警都能成为现场勘查专家</p>
+                </div>
+
+                <h3>核心优势</h3>
+                <div class="advantage-grid">
+                    <div class="advantage-item">
+                        <h4>🚀 高效快捷</h4>
+                        <p>相比传统方式效率提升70%以上，90分钟即可完成全流程处理</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>💰 成本可控</h4>
+                        <p>整套方案总成本≤10万元，仅为进口设备的1/5至1/3</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>🎯 精度可靠</h4>
+                        <p>三维模型精度优于2cm，满足法庭证据标准要求</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>📱 易于推广</h4>
+                        <p>操作简单，培训2天即可熟练使用，适配基层实战场景</p>
+                    </div>
+                </div>
+
+                <h3>应用场景</h3>
+                <ul>
+                    <li><strong>刑事案件现场勘查：</strong>入室盗窃、抢劫、杀人等各类刑事案件现场三维重建与物证标注</li>
+                    <li><strong>交通事故现场测绘：</strong>快速获取事故现场三维数据，进行精准的事故形态分析与责任认定</li>
+                    <li><strong>灾害事故调查：</strong>火灾、爆炸、坍塌等灾害事故现场快速勘查与证据固定</li>
+                    <li><strong>重大活动安保：</strong>大型活动现场三维建模，辅助安保方案制定与应急响应</li>
+                    <li><strong>公安院校实训：</strong>构建虚拟仿真实训平台，实现"教战融合"人才培养新模式</li>
+                </ul>
+
+                <div style="margin-top:12px">
+                    <span class="tag">科技创新</span>
+                    <span class="tag">社会治理</span>
+                    <span class="tag">智慧警务</span>
+                    <span class="tag">3D数字孪生</span>
+                    <span class="tag">AI物证识别</span>
+                    <span class="tag">轻量化</span>
+                    <span class="tag">普惠化</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="background">
+            <h2 onclick="toggleCollapse(this)">📋 项目背景</h2>
+            <div class="collapse-content">
+                <h3>政策背景</h3>
+                <ul>
+                    <li><strong>公安部"十四五"规划：</strong>明确提出推进刑事技术信息化建设，加快智慧新刑技建设步伐</li>
+                    <li><strong>"数字中国"战略：</strong>推动数字化转型，构建智慧城市和数字政府</li>
+                    <li><strong>"科技强警"部署：</strong>提升基层公安科技装备水平，缩小城乡警务差距</li>
+                    <li><strong>司法责任制改革：</strong>对证据采集规范性、完整性提出更高要求</li>
+                </ul>
+
+                <h3>行业痛点</h3>
+                <div class="grid">
+                    <div class="tech-box">
+                        <strong>效率瓶颈</strong>
+                        <p>传统现场勘查依赖手工测量、拍照、绘图，内业处理耗时3-4小时</p>
+                        <small>民警加班加点，群众等待时间长</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>信息缺失</strong>
+                        <p>二维照片无法完整记录空间关系，物证位置标注困难</p>
+                        <small>庭审举证说服力不足</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>设备困境</strong>
+                        <p>进口三维扫描仪价格30-50万元，基层无力配备</p>
+                        <small>进口设备维护成本高，配件依赖进口</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>人才断层</strong>
+                        <p>专业培训周期长，实战技能与院校教育脱节</p>
+                        <small>基层技术人才匮乏</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>取证盲区</strong>
+                        <p>高空、溶洞、狭小空间等复杂场景难以有效勘查</p>
+                        <small>关键证据可能遗漏</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>标准不一</strong>
+                        <p>各地勘查规范不统一，证据互通性差</p>
+                        <small>跨区域案件协查效率低</small>
+                    </div>
+                </div>
+
+                <h3>市场需求</h3>
+                <p>根据调研，全国5万余个派出所、3000余家刑事技术机构、40余所公安院校，对智能化现场勘查设备有着迫切需求。传统进口设备价格高昂、操作复杂、维护困难，难以满足基层实战需求。市场急需<strong class="text-blue">性价比高、操作简便、功能全面</strong>的国产化解决方案。</p>
+            </div>
+        </div>
+
+        <div class="card" id="metrics">
+            <h2 onclick="toggleCollapse(this)">📊 核心性能指标</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">追毫系统经过严格的实验室测试与实战验证，各项性能指标均达到或超过设计要求：</p>
+                <div class="grid">
+                    <div class="tech-box">
+                        <strong>外业采集速度</strong>
+                        <p>百平米现场 ≤15分钟</p>
+                        <small>传统方式需要40-60分钟</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>内业处理时间</strong>
+                        <p>全流程 ≤75分钟</p>
+                        <small>包含建模、标注、出图全流程</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>效率提升幅度</strong>
+                        <p>≥70%</p>
+                        <small>相比传统勘查方式效率大幅提升</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>三维模型精度</strong>
+                        <p>优于2cm</p>
+                        <small>满足GA/T行业标准要求</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>模型文件体积</strong>
+                        <p>≤50MB</p>
+                        <small>适配公安内网传输与存储</small>
+                    </div>
+                    <div class="tech-box">
+                        <strong>AI物证识别精度</strong>
+                        <p>≥75%</p>
+                        <small>支持血迹、足迹、工具痕迹等</small>
+                    </div>
+                </div>
+
+                <h3>技术规格详情</h3>
+                <div class="spec-list">
+                    <div class="spec-item">
+                        <strong>扫描距离</strong>
+                        <span>0.5m - 50m</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>扫描速度</strong>
+                        <span>最高200万点/秒</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>无人机续航</strong>
+                        <span>≥25分钟</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>定位精度</strong>
+                        <span>RTK厘米级</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>工作温度</strong>
+                        <span>-10°C ~ 45°C</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>防护等级</strong>
+                        <span>IP54</span>
+                    </div>
+                </div>
+
+                <h3>标准合规性</h3>
+                <p>系统自动生成的勘查图与电子卷宗符合以下行业标准：</p>
+                <ul>
+                    <li><strong>GA/T 41-2019</strong>：《现场照相、录像规范》</li>
+                    <li><strong>GA/T 49-2019</strong>：《现场图制作规范》</li>
+                    <li><strong>GA/T 1521-2018</strong>：《刑事案件现场勘验信息系统技术规范》</li>
+                </ul>
+                <p style="margin-top:10px">生成的证据材料可<strong>直接用于刑事诉讼</strong>，具备完整的证据效力。</p>
+            </div>
+        </div>
+
+        <div class="card" id="design">
+            <h2 onclick="toggleCollapse(this)">🎯 项目设计思路</h2>
+            <div class="collapse-content">
+                <h3>设计原则</h3>
+                <div class="advantage-grid">
+                    <div class="advantage-item">
+                        <h4>🪶 轻盈化设计</h4>
+                        <p>采用轻量化硬件组合，整体重量＜5kg，便于携带和现场部署</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>💰 普惠化定位</h4>
+                        <p>总成本控制在10万元以内，让基层派出所都能用得起、用得好</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>📋 标准化输出</h4>
+                        <p>对接公安行业标准，输出符合规范要求的勘查成果</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>🔄 可复制推广</h4>
+                        <p>形成标准化操作流程，易于培训推广和规模化部署</p>
+                    </div>
+                </div>
+
+                <h3>系统架构设计</h3>
+                <div class="tech-box">
+                    <strong>总体架构</strong>
+                    <p>系统采用"端-边-云"三层架构设计：</p>
+                    <ul style="margin-top:10px">
+                        <li><strong>采集端：</strong>手持三维扫描仪、消费级无人机、轻量化工作站</li>
+                        <li><strong>边缘处理：</strong>本地GPU加速计算，保证数据安全与实时性</li>
+                        <li><strong>云端服务：</strong>模型存储、协同标注、成果共享</li>
+                    </ul>
+                </div>
+
+                <h3>技术路线</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th>环节</th>
+                        <th>传统方式</th>
+                        <th>追毫系统</th>
+                        <th>提升效果</th>
+                    </tr>
+                    <tr>
+                        <td>现场采集</td>
+                        <td>手工测量、拍照</td>
+                        <td>三维扫描、无人机航拍</td>
+                        <td class="text-green">效率提升3倍</td>
+                    </tr>
+                    <tr>
+                        <td>内业处理</td>
+                        <td>人工绘图、照片整理</td>
+                        <td>AI自动建模、标注</td>
+                        <td class="text-green">效率提升5倍</td>
+                    </tr>
+                    <tr>
+                        <td>报告生成</td>
+                        <td>手工撰写、拍照排版</td>
+                        <td>一键自动生成</td>
+                        <td class="text-green">时间缩短80%</td>
+                    </tr>
+                    <tr>
+                        <td>证据留存</td>
+                        <td>照片、纸质文档</td>
+                        <td>三维模型、电子卷宗</td>
+                        <td class="text-green">信息完整度提升10倍</td>
+                    </tr>
+                </table>
+
+                <h3>五大设计亮点</h3>
+                <ol>
+                    <li>
+                        <strong>低成本普惠：</strong>
+                        采用国产硬件替代进口，总成本压到10万内，打破进口设备价格垄断
+                    </li>
+                    <li>
+                        <strong>全流程智能：</strong>
+                        采集→建模→识别→出卷一键完成，全流程自动化处理，减少人工干预
+                    </li>
+                    <li>
+                        <strong>复杂场景覆盖：</strong>
+                        空地一体协同作业，覆盖室内、室外、高空、狭小空间等全场景取证
+                    </li>
+                    <li>
+                        <strong>双场景适配：</strong>
+                        完美适配基层实战与公安院校实训两大场景，一机多用
+                    </li>
+                    <li>
+                        <strong>标准合规对接：</strong>
+                        对接GA/T行业标准，输出标准化成果，可直接作为法庭证据
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card" id="tech">
+            <h2 onclick="toggleCollapse(this)">⚙️ 核心技术架构</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">追毫系统集成六大核心技术模块，构建完整的智能勘查体系：</p>
+                
+                <h3>1. 多源协同采集技术</h3>
+                <div class="tech-box">
+                    <strong>硬件配置</strong>
+                    <p>国产手持三维扫描仪 + 消费级无人机 + 防碰撞无人机 + RTK定位系统</p>
+                    <small>支持室内/室外/高空/狭小空间全覆盖式采集</small>
+                </div>
+                <ul>
+                    <li><strong>手持扫描模式：</strong>适用于室内现场、狭小空间，精度高达0.5mm</li>
+                    <li><strong>无人机航拍模式：</strong>适用于室外现场、大型场景，快速获取整体轮廓</li>
+                    <li><strong>防碰撞无人机：</strong>适用于溶洞、管道等危险复杂场景</li>
+                    <li><strong>RTK精准定位：</strong>厘米级定位精度，确保多源数据精确配准</li>
+                </ul>
+
+                <h3>2. 高精度三维重建技术</h3>
+                <div class="tech-box">
+                    <strong>算法核心</strong>
+                    <p>ICP点云配准算法 + 多视角纹理映射 + 深度学习网格优化</p>
+                    <small>实现1:1厘米级精度的现场数字孪生</small>
+                </div>
+                <ul>
+                    <li><strong>点云预处理：</strong>噪声过滤、降采样、异常值剔除</li>
+                    <li><strong>点云配准：</strong>基于ICP算法实现多视角点云高精度融合</li>
+                    <li><strong>纹理映射：</strong>高清照片纹理自动映射，还原真实视觉效果</li>
+                    <li><strong>网格优化：</strong>基于深度学习的网格简化与平滑处理</li>
+                </ul>
+
+                <h3>3. 轻量化压缩技术</h3>
+                <div class="tech-box">
+                    <strong>压缩算法</strong>
+                    <p>3D高斯溅射技术 + QEM四叉树简化算法 + 增量压缩编码</p>
+                    <small>将百平米场景压缩至≤50MB，完美适配公安内网传输</small>
+                </div>
+                <ul>
+                    <li><strong>3D高斯溅射：</strong>新型渲染技术，在保证视觉质量的同时大幅压缩数据量</li>
+                    <li><strong>QEM简化：</strong>基于二次误差度量的网格简化算法，保持关键特征</li>
+                    <li><strong>增量压缩：</strong>针对时序数据的专用压缩方案，支持增量更新</li>
+                </ul>
+
+                <h3>4. AI物证识别技术</h3>
+                <div class="tech-box">
+                    <strong>算法模型</strong>
+                    <p>YOLOv8-seg实例分割 + PointNet++点云分析 + 迁移学习增强</p>
+                    <small>支持血迹、足迹、工具痕迹等20+类物证的自动识别与标注</small>
+                </div>
+                <ul>
+                    <li><strong>目标检测：</strong>YOLOv8实现快速准确的物证定位</li>
+                    <li><strong>实例分割：</strong>区分重叠、遮挡的多个物证目标</li>
+                    <li><strong>点云分析：</strong>PointNet++提取三维空间特征，支持立体足迹分析</li>
+                    <li><strong>小样本学习：</strong>迁移学习技术解决罕见物证识别难题</li>
+                </ul>
+
+                <h3>5. 三维智能量测技术</h3>
+                <div class="tech-box">
+                    <strong>核心算法</strong>
+                    <p>RANSAC随机采样一致性 + 最小二乘法优化 + 空间几何计算</p>
+                    <small>支持距离、面积、角度、体积等多种空间量测，精度优于2cm</small>
+                </div>
+                <ul>
+                    <li><strong>自动量测：</strong>AI自动识别平面、边缘、角点等关键几何要素</li>
+                    <li><strong>交互量测：</strong>支持用户自定义点、线、面进行精确量测</li>
+                    <li><strong>批量导出：</strong>量测结果自动整理，一键生成量测报告</li>
+                </ul>
+
+                <h3>6. 自动生成文书技术</h3>
+                <div class="tech-box">
+                    <strong>语音处理</strong>
+                    <p>Whisper语音识别 + NLP自然语言处理 + 模板自动填充</p>
+                    <small>语音转笔录，准确率≥95%，一键生成符合标准的勘查文书</small>
+                </div>
+                <ul>
+                    <li><strong>语音转写：</strong>实时语音转文字，支持多人对话区分</li>
+                    <li><strong>智能纠错：</strong>NLP技术自动修正识别错误</li>
+                    <li><strong>模板匹配：</strong>自动识别现场类型，匹配相应文书模板</li>
+                    <li><strong>格式规范：</strong>自动排版、编号、签名，符合GA/T标准格式</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" id="progress">
+            <h2 onclick="toggleCollapse(this)">🗓️ 项目实践过程</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">项目自启动以来，严格按照计划推进，已完成多个重要里程碑：</p>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>第一阶段：需求调研与方案设计（2025.4 - 2025.8）</h4>
+                        <p>完成5省15市基层派出所调研，梳理传统勘查痛点100余项；完成硬件集成方案设计，形成采集SOP V1.0操作规范</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>第二阶段：算法开发与模型训练（2025.9 - 2025.12）</h4>
+                        <p>完成六大核心算法模块开发；完成10+典型现场三维重建；构建万级物证数据集，训练AI识别模型</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>第三阶段：系统集成与实战测试（2026.1 - 2026.3）</h4>
+                        <p>完成3D现场勘查智能分析软件平台V1.0开发；在3个派出所开展真实案件验证，累计测试案件50+起</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>第四阶段：成果总结与推广（2026.4 - 2026.5）</h4>
+                        <p>完成软著申请、学术论文发表；建立2个试点示范基地；启动省内推广计划</p>
+                    </div>
+                </div>
+
+                <h3>试点应用案例</h3>
+                <div class="tech-box">
+                    <strong>案例1：某市入室盗窃案</strong>
+                    <p>传统方式需要2.5小时，使用追毫系统后仅需45分钟完成全流程，AI自动标注物证3处</p>
+                </div>
+                <div class="tech-box">
+                    <strong>案例2：某县交通事故现场</strong>
+                    <p>传统方式需要1.5小时，使用追毫系统后35分钟完成三维建模，精准还原事故现场</p>
+                </div>
+                <div class="tech-box">
+                    <strong>案例3：某工厂火灾现场</strong>
+                    <p>无人机航拍+手持扫描组合方案，2小时内完成整个厂区三维重建，为火灾原因调查提供关键证据</p>
+                </div>
+
+                <h3>用户反馈</h3>
+                <blockquote style="background:rgba(52,152,219,.1);border-left:4px solid #3498db;padding:15px;margin:10px 0;border-radius:4px">
+                    <p>"这个系统真的很实用！我们派出所第一次用上三维扫描仪，操作简单，上手快，以后勘查现场方便多了。"</p>
+                    <footer style="color:#7a9bc5;margin-top:8px">——某试点派出所民警</footer>
+                </blockquote>
+            </div>
+        </div>
+
+        <div class="card" id="innovation">
+            <h2 onclick="toggleCollapse(this)">💡 创新意义</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">追毫系统在技术创新、模式创新、应用创新等方面具有显著的示范意义：</p>
+
+                <h3>技术创新</h3>
+                <div class="advantage-grid">
+                    <div class="advantage-item">
+                        <h4>🔬 3D高斯建模</h4>
+                        <p>首次将3D高斯溅射技术应用于刑事现场勘查，实现高精度与低存储的平衡</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>🤖 多模态AI融合</h4>
+                        <p>融合视觉AI与点云AI，实现复杂场景下的智能物证识别与标注</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>🗣️ 语音转笔录</h4>
+                        <p>首创语音驱动勘查报告自动生成，将语音处理与公安业务深度融合</p>
+                    </div>
+                    <div class="advantage-item">
+                        <h4>📐 空地协同</h4>
+                        <p>突破性实现无人机与地面设备协同采集，解决复杂场景全覆盖难题</p>
+                    </div>
+                </div>
+
+                <h3>模式创新</h3>
+                <ol>
+                    <li>
+                        <strong>模式升级：</strong>
+                        从"二维记录"到"三维数字孪生"，契合智慧新刑技发展方向
+                    </li>
+                    <li>
+                        <strong>基层普惠：</strong>
+                        创新性提出"轻量化+低成本"解决方案，破解"设备贵、操作难、内业繁"三大难题
+                    </li>
+                    <li>
+                        <strong>产教融合：</strong>
+                        打通实训与实战壁垒，建立"教、学、练、战"一体化人才培养新模式
+                    </li>
+                </ol>
+
+                <h3>应用创新</h3>
+                <ul>
+                    <li><strong>证据补强：</strong>全流程留痕、标准化输出、可追溯管理，大幅提升司法采信度</li>
+                    <li><strong>跨场景适配：</strong>一机多用，兼顾刑事、交通、灾害等多场景勘查需求</li>
+                    <li><strong>协同共享：</strong>三维模型云端存储，支持多部门、多人员协同作战</li>
+                </ul>
+
+                <h3>社会效益</h3>
+                <div class="highlight-box">
+                    <h4>🌟 推动行业进步</h4>
+                    <p>为基层公安机关提供性价比最优的三维勘查解决方案，助力智慧警务建设</p>
+                </div>
+                <div class="highlight-box">
+                    <h4>🌟 促进公平正义</h4>
+                    <p>缩小城乡、区域警务装备差距，让每一起案件都能得到高质量勘查</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="social">
+            <h2 onclick="toggleCollapse(this)">🌍 社会价值</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">追毫系统的推广应用将产生显著的社会效益：</p>
+
+                <h3>服务司法公正</h3>
+                <div class="tech-box">
+                    <strong>提升办案效率</strong>
+                    <p>90分钟完成全流程勘查，相比传统方式效率提升70%以上，大幅缩短群众等待时间</p>
+                </div>
+                <ul>
+                    <li><strong>快速响应：</strong>缩短现场保护时间，减少现场证据灭失风险</li>
+                    <li><strong>精准取证：</strong>三维模型完整记录现场信息，避免关键证据遗漏</li>
+                    <li><strong>规范流程：</strong>标准化操作流程，减少人为因素干扰</li>
+                    <li><strong>有效举证：</strong>三维可视化证据在庭审中更具说服力，提升司法公信力</li>
+                </ul>
+
+                <h3>维护公共安全</h3>
+                <div class="tech-box">
+                    <strong>填补勘查盲区</strong>
+                    <p>突破高空、溶洞、狭小空间等复杂场景取证难题，实现无死角勘查</p>
+                </div>
+                <ul>
+                    <li><strong>灾害事故应对：</strong>火灾、爆炸、坍塌等灾害现场快速勘测，支撑事故调查</li>
+                    <li><strong>危险环境作业：</strong>防碰撞无人机可在有毒、有害环境中安全作业</li>
+                    <li><strong>重大活动保障：</strong>大型活动现场三维建模，辅助安保方案制定</li>
+                </ul>
+
+                <h3>创新人才培养</h3>
+                <div class="tech-box">
+                    <strong>赋能公安教育</strong>
+                    <p>构建3D虚拟仿真实训平台，实现"教战融合"人才培养新模式</p>
+                </div>
+                <ul>
+                    <li><strong>虚拟实训：</strong>提供丰富的虚拟现场案例，突破传统实训场地限制</li>
+                    <li><strong>技能考核：</strong>客观量化评估学生操作技能，提高培训效果</li>
+                    <li><strong>实战演练：</strong>模拟真实案件场景，提升应急处置能力</li>
+                </ul>
+
+                <h3>促进均衡发展</h3>
+                <div class="tech-box">
+                    <strong>技术普惠</strong>
+                    <p>缩小城乡警务装备差距，推动科技强警向基层延伸</p>
+                </div>
+                <ul>
+                    <li><strong>降低成本：</strong>相比进口设备节省80%以上采购成本</li>
+                    <li><strong>降低门槛：</strong>2天培训即可上手，无需专业人员操作</li>
+                    <li><strong>降低风险：</strong>本地化处理确保数据安全，避免敏感信息泄露</li>
+                </ul>
+
+                <h3>预期社会效益指标</h3>
+                <div class="grid">
+                    <div class="tech-box">
+                        <strong>覆盖目标</strong>
+                        <p>全国5万+派出所</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>培训民警</strong>
+                        <p>10万+人次/年</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>案件支持</strong>
+                        <p>1000万+起/年</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>效率提升</strong>
+                        <p>70%+</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="market">
+            <h2 onclick="toggleCollapse(this)">📈 市场与发展前景</h2>
+            <div class="collapse-content">
+                <h3>目标市场</h3>
+                <div class="grid">
+                    <div class="tech-box">
+                        <strong>基层公安所队</strong>
+                        <p>全国约5万个派出所，是最大的潜在用户群体</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>刑事技术机构</strong>
+                        <p>全国3000+刑事技术部门，承担重大案件现场勘查任务</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>公安院校</strong>
+                        <p>全国40+所公安院校，需要现代化实训教学装备</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>其他领域</strong>
+                        <p>应急消防、司法鉴定、安保评估等相关领域</p>
+                    </div>
+                </div>
+
+                <h3>市场规模分析</h3>
+                <div class="tech-box">
+                    <strong>市场空间</strong>
+                    <p>保守估计百亿级市场</p>
+                    <ul style="margin-top:10px">
+                        <li>设备采购市场：50亿元+</li>
+                        <li>软件服务市场：30亿元+</li>
+                        <li>培训与咨询市场：20亿元+</li>
+                    </ul>
+                </div>
+
+                <h3>竞争优势</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th>对比维度</th>
+                        <th>进口设备</th>
+                        <th>国内单一硬件</th>
+                        <th>追毫系统</th>
+                    </tr>
+                    <tr>
+                        <td>设备价格</td>
+                        <td class="text-red">30-50万元</td>
+                        <td>10-20万元</td>
+                        <td class="text-green">≤10万元</td>
+                    </tr>
+                    <tr>
+                        <td>软件功能</td>
+                        <td>功能单一</td>
+                        <td>功能单一</td>
+                        <td class="text-green">全流程覆盖</td>
+                    </tr>
+                    <tr>
+                        <td>操作难度</td>
+                        <td class="text-red">高</td>
+                        <td>中</td>
+                        <td class="text-green">低（2天培训）</td>
+                    </tr>
+                    <tr>
+                        <td>维护成本</td>
+                        <td class="text-red">高</td>
+                        <td>中</td>
+                        <td class="text-green">低</td>
+                    </tr>
+                    <tr>
+                        <td>数据适配</td>
+                        <td>封闭格式</td>
+                        <td>部分开放</td>
+                        <td class="text-green">完全开放</td>
+                    </tr>
+                    <tr>
+                        <td>场景覆盖</td>
+                        <td>室内为主</td>
+                        <td>单一场景</td>
+                        <td class="text-green">全场景覆盖</td>
+                    </tr>
+                </table>
+
+                <h3>发展愿景</h3>
+                <ol>
+                    <li><strong>短期目标（1年）：</strong>完成产品优化迭代，建立10+试点示范基地，覆盖河北省市场</li>
+                    <li><strong>中期目标（3年）：</strong>成为基层三维勘查行业标准方案，占据国内市场30%份额</li>
+                    <li><strong>长期愿景（5年）：</strong>成为国内领先的智能勘查解决方案提供商，推动行业技术进步</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card" id="team">
+            <h2 onclick="toggleCollapse(this)">👥 项目团队</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">项目团队由跨专业、多学科的优秀学生组成，具备扎实的理论基础和较强的实践能力：</p>
+                <table class="team-table">
+                    <tr>
+                        <th>姓名</th>
+                        <th>学院</th>
+                        <th>专业</th>
+                        <th>职责</th>
+                        <th>特长</th>
+                    </tr>
+                    <tr>
+                        <td>冯玥昕</td>
+                        <td>监狱学学院</td>
+                        <td>侦查学</td>
+                        <td>项目负责人</td>
+                        <td>统筹协调、专业指导</td>
+                    </tr>
+                    <tr>
+                        <td>魏子岚</td>
+                        <td>法学院</td>
+                        <td>司法警察学</td>
+                        <td>文稿撰写、合规审查</td>
+                        <td>法律文书、资料整理</td>
+                    </tr>
+                    <tr>
+                        <td>王一鸣</td>
+                        <td>信息管理系</td>
+                        <td>数据警务技术</td>
+                        <td>技术路线、算法开发</td>
+                        <td>三维建模、软件开发</td>
+                    </tr>
+                    <tr>
+                        <td>罗琪昂</td>
+                        <td>信息管理系</td>
+                        <td>数据警务技术</td>
+                        <td>算法优化、可视化</td>
+                        <td>AI算法、PPT制作</td>
+                    </tr>
+                    <tr>
+                        <td>张继丹</td>
+                        <td>警察管理系</td>
+                        <td>行政管理</td>
+                        <td>调研协调、行政管理</td>
+                        <td>市场调研、经费管理</td>
+                    </tr>
+                </table>
+
+                <h3>指导教师</h3>
+                <div class="tech-box">
+                    <strong>张颖 副教授</strong>
+                    <p>监狱学学院</p>
+                    <small>长期从事刑事技术相关教学与研究，具有丰富的实践经验</small>
+                </div>
+
+                <h3>团队优势</h3>
+                <ul>
+                    <li><strong>跨学科融合：</strong>侦查学+法学+数据警务技术+行政管理，多学科交叉互补</li>
+                    <li><strong>理论与实践结合：</strong>团队成员均具备扎实的理论基础和较强的动手能力</li>
+                    <li><strong>创新意识强：</strong>善于发现问题、解决问题，具有较强的创新思维</li>
+                    <li><strong>协作效率高：</strong>分工明确、配合默契，具备良好的团队协作精神</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" id="risk">
+            <h2 onclick="toggleCollapse(this)">⚠️ 风险分析与应对</h2>
+            <div class="collapse-content">
+                <p style="margin-bottom:15px">项目实施过程中可能面临以下风险，我们已制定相应的应对措施：</p>
+
+                <h3>技术风险</h3>
+                <div class="tech-box">
+                    <strong>风险描述</strong>
+                    <p>建模精度可能受环境因素影响，AI识别率在复杂场景下可能下降</p>
+                </div>
+                <p><strong>应对措施：</strong></p>
+                <ul>
+                    <li>持续优化算法模型，通过数据增强提升泛化能力</li>
+                    <li>建立场景分类机制，针对不同场景采用差异化策略</li>
+                    <li>保持技术迭代，及时跟进最新AI技术发展</li>
+                </ul>
+
+                <h3>数据安全风险</h3>
+                <div class="tech-box">
+                    <strong>风险描述</strong>
+                    <p>案件现场数据属于敏感信息，存在泄露风险</p>
+                </div>
+                <p><strong>应对措施：</strong></p>
+                <ul>
+                    <li>采用本地化处理方案，数据不上云端</li>
+                    <li>实施加密存储，设置严格访问权限</li>
+                    <li>定期安全审计，开展全员保密培训</li>
+                </ul>
+
+                <h3>法律合规风险</h3>
+                <div class="tech-box">
+                    <strong>风险描述</strong>
+                    <p>三维勘查证据的法律效力尚未明确，可能存在合规风险</p>
+                </div>
+                <p><strong>应对措施：</strong></p>
+                <ul>
+                    <li>严格对标GA/T行业标准，确保输出合规</li>
+                    <li>建立全流程留痕机制，保证可追溯性</li>
+                    <li>积极参与行业标准制定，推动政策完善</li>
+                </ul>
+
+                <h3>市场推广风险</h3>
+                <div class="tech-box">
+                    <strong>风险描述</strong>
+                    <p>基层用户可能对新系统存在抵触心理，接受度不高</p>
+                </div>
+                <p><strong>应对措施：</strong></p>
+                <ul>
+                    <li>极简化操作设计，降低使用门槛</li>
+                    <li>提供免费培训服务，帮助用户快速上手</li>
+                    <li>建立试点示范，以实际效果带动口碑传播</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" id="achievement">
+            <h2 onclick="toggleCollapse(this)">🏆 项目成果与未来规划</h2>
+            <div class="collapse-content">
+                <h3>已取得成果</h3>
+                <div class="tech-box">
+                    <strong>软件平台</strong>
+                    <p>完成3D现场勘查智能分析软件平台V1.0开发</p>
+                </div>
+                <ul>
+                    <li>拥有自主知识产权的核心算法模块6项</li>
+                    <li>完成10+典型现场三维重建案例</li>
+                    <li>构建万级物证数据集，涵盖20+物证类别</li>
+                    <li>形成《操作规范建议稿》《采集路径SOP》等规范性文档</li>
+                </ul>
+
+                <h3>计划产出</h3>
+                <div class="grid">
+                    <div class="tech-box">
+                        <strong>软件著作权</strong>
+                        <p>1项</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>学术论文</strong>
+                        <p>1篇</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>试点基地</strong>
+                        <p>2+个</p>
+                    </div>
+                    <div class="tech-box">
+                        <strong>典型案例</strong>
+                        <p>50+起</p>
+                    </div>
+                </div>
+
+                <h3>未来发展规划</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>短期规划（2026年）</h4>
+                        <p>完善产品功能，优化用户体验；建立试点示范基地；完成软件著作权申请与论文发表</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>中期规划（2027-2028年）</h4>
+                        <p>推动标准化推广，实现技术转化；拓展应用场景；建立区域性技术服务中心</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>长期愿景（2029年+）</h4>
+                        <p>成为基层普惠勘查主流方案；推动行业技术进步；探索国际市场机会</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🎯 项目愿景</h4>
+                    <p>让科技赋能警务，让每一处现场都能被精准复刻，让公平正义触手可及</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>追毫系统——3D数字化分析重建与智能现场勘查系统 | 挑战杯参赛项目展示平台</p>
+            <p>2026年 | 大学生创新创业项目</p>
+            <p style="margin-top:10px;color:#3498db">联系我们了解更多</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="scrollToTop()">↑</button>
+
+    <script>
+        function toggleCollapse(element) {
+            const content = element.nextElementSibling;
+            const isCollapsed = content.classList.contains('collapsed');
+            
+            if (isCollapsed) {
+                content.classList.remove('collapsed');
+                element.classList.remove('collapsed');
+            } else {
+                content.classList.add('collapsed');
+                element.classList.add('collapsed');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('active');
+        }
+
+        function scrollToTop() {
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+
+        window.addEventListener('scroll',function() {
+            const backToTop = document.querySelector('.back-to-top');
+            if(window.scrollY > 500) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+
+            const sections = document.querySelectorAll('.card');
+            const navLinks = document.querySelectorAll('.navbar a');
+            const navbarHeight = document.querySelector('.navbar').offsetHeight;
+            let current = '';
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if(window.scrollY >= sectionTop - navbarHeight - 20) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        function scrollToSection(targetId) {
+            const targetElement = document.querySelector(targetId);
+            if(targetElement) {
+                const navbarHeight = document.querySelector('.navbar').offsetHeight;
+                const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navbarHeight - 15;
+                window.scrollTo({top: targetPosition, behavior: 'smooth'});
+            }
+        }
+
+        document.querySelectorAll('.navbar a').forEach(link => {
+            link.addEventListener('click',function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                scrollToSection(targetId);
+            });
+        });
+
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click',function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                document.getElementById('mobileMenu').classList.remove('active');
+                setTimeout(() => {
+                    scrollToSection(targetId);
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
